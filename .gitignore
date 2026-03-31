@@ -1,0 +1,18 @@
+# Daml build output
+daml/.daml/
+
+# Canton logs
+log/
+
+# OS files
+.DS_Store
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Canton open source binary (downloaded)
+canton-open-source-*/
+canton-open-source.tar.gz
+canton-community.tar.gz

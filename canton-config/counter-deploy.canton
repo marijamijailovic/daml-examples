@@ -1,61 +1,40 @@
 // Bootstrap script for the Counter example
 // This script:
 //   1. Starts all nodes
-//   2. Sets up the synchronizer
+//   2. Sets up the domain
 //   3. Connects participants
 //   4. Uploads the Counter DAR
-//   5. Creates and exercises the Counter contract
+//   5. Creates parties
 
 // Step 1: Start all local nodes
 nodes.local.start()
 
-// Step 2: Bootstrap the synchronizer
-bootstrap.synchronizer_local()
+// Step 2: Connect participants to the domain
+participant1.domains.connect_local(mydomain)
+participant2.domains.connect_local(mydomain)
 
-// Step 3: Connect participants to the synchronizer
-participant1.synchronizers.connect_local(sequencer1, alias = "counter-sync")
-participant2.synchronizers.connect("counter-sync", "http://localhost:6001")
-
-// Wait for participant2 to be active
+// Wait for participants to be active
 utils.retry_until_true {
-  participant2.synchronizers.active("counter-sync")
+  participant1.domains.active(mydomain) && participant2.domains.active(mydomain)
 }
 
 // Verify connectivity with a ping
 participant2.health.ping(participant1)
 
-// Step 4: Upload the Counter DAR to both participants
+// Step 3: Upload the Counter DAR to both participants
 val darPath = Option(System.getProperty("counter.dar-path")).getOrElse("daml/.daml/dist/counter-example-1.0.0.dar")
 
-val synchronizerId = participant1.synchronizers.list_connected().head.synchronizerId
-participant1.dars.upload(darPath, synchronizerId = synchronizerId)
-participant2.dars.upload(darPath, synchronizerId = synchronizerId)
+participant1.dars.upload(darPath)
+participant2.dars.upload(darPath)
 
 println("=== Counter DAR uploaded successfully ===")
 
-// Step 5: Create parties
+// Step 4: Create parties
 val alice = participant1.parties.enable("Alice")
 val bob = participant2.parties.enable("Bob")
 
 println(s"=== Created parties: Alice=${alice}, Bob=${bob} ===")
 
-// Step 6: Create and exercise the Counter contract via Ledger API
-import com.daml.ledger.api.v2.value.{Record, RecordField, Value, Identifier}
-import com.daml.ledger.api.v2.commands.Command
-
-// Note: To interact with the Counter contract programmatically via the Canton console,
-// you would typically use the Java/Scala codegen bindings.
-// For a quick demo, use the Daml Script approach instead:
-//
-//   daml script --dar daml/.daml/dist/counter-example-1.0.0.dar \
-//     --script-name Counter:counterDemo \
-//     --ledger-host localhost --ledger-port 6011
-//
-// Or use the JSON API at http://localhost:6013
-
 println("=== Counter example deployed successfully! ===")
-println("=== Use 'daml script' or the JSON/Ledger API to interact with the Counter contract ===")
 println(s"=== Ledger API (participant1): localhost:6011 ===")
-println(s"=== JSON API (participant1):   localhost:6013 ===")
 println(s"=== Ledger API (participant2): localhost:6021 ===")
-println(s"=== JSON API (participant2):   localhost:6023 ===")

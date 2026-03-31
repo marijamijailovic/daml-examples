@@ -38,6 +38,7 @@ template Counter
         create this with count = count + amount
 
 -- | Daml script that demonstrates creating and exercising the Counter contract
+counterDemo : Script (ContractId Counter)
 counterDemo = script do
   alice <- allocateParty "Alice"
 
