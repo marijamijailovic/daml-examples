@@ -1,0 +1,10 @@
+sdk-version: 3.3.0
+name: counter-example
+source: .
+version: 1.0.0
+build-options:
+- --target=2.1
+dependencies:
+- daml-prim
+- daml-stdlib
+- daml-script

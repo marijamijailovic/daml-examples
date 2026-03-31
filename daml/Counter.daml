@@ -1,0 +1,78 @@
+module Counter where
+
+import Daml.Script
+
+-- | A simple counter contract that tracks an integer value.
+-- The owner can increment, decrement, or reset the counter.
+template Counter
+  with
+    owner : Party
+    count : Int
+  where
+    signatory owner
+
+    -- Increment the counter by 1, returns a new Counter contract
+    choice Increment : ContractId Counter
+      controller owner
+      do
+        create this with count = count + 1
+
+    -- Decrement the counter by 1, returns a new Counter contract
+    choice Decrement : ContractId Counter
+      controller owner
+      do
+        create this with count = count - 1
+
+    -- Reset the counter to 0
+    choice Reset : ContractId Counter
+      controller owner
+      do
+        create this with count = 0
+
+    -- Increment by an arbitrary amount
+    choice IncrementBy : ContractId Counter
+      with
+        amount : Int
+      controller owner
+      do
+        create this with count = count + amount
+
+-- | Daml script that demonstrates creating and exercising the Counter contract
+counterDemo = script do
+  alice <- allocateParty "Alice"
+
+  -- Alice creates a counter starting at 0
+  counterId <- submit alice do
+    createCmd Counter with owner = alice; count = 0
+
+  -- Increment 3 times
+  counterId <- submit alice do
+    exerciseCmd counterId Increment
+  counterId <- submit alice do
+    exerciseCmd counterId Increment
+  counterId <- submit alice do
+    exerciseCmd counterId Increment
+
+  -- Check the counter is at 3
+  counter <- queryContractId alice counterId
+  debug $ "Counter after 3 increments: " <> show counter
+
+  -- Decrement once
+  counterId <- submit alice do
+    exerciseCmd counterId Decrement
+
+  -- Increment by 10
+  counterId <- submit alice do
+    exerciseCmd counterId (IncrementBy with amount = 10)
+
+  counter <- queryContractId alice counterId
+  debug $ "Counter after decrement and +10: " <> show counter
+
+  -- Reset
+  counterId <- submit alice do
+    exerciseCmd counterId Reset
+
+  counter <- queryContractId alice counterId
+  debug $ "Counter after reset: " <> show counter
+
+  pure counterId
